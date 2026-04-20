@@ -2,3 +2,7 @@
 __pycache__/
 *.pyc
 *.db
+*.png
+*.jpg
+*.svg
+!docs/screenshots/*.png
