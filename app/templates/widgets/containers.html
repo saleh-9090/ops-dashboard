@@ -1,0 +1,54 @@
+{% if docker_error %}
+  <p class="widget-error">Cannot reach Docker. The gates are sealed.</p>
+
+{% elif not containers %}
+  <p class="widget-empty">No containers found. The halls are empty.</p>
+
+{% else %}
+  <div class="container-list">
+    {% for c in containers %}
+    <div class="container-row {{ 'row-stopped' if c.status != 'running' }}">
+      <span class="status-dot {{ 'dot-green' if c.status == 'running' else ('dot-red' if c.status == 'stopped' else 'dot-amber') }}" aria-label="{{ c.status }}"></span>
+      {% set url = container_urls.get(c.name, '') %}
+      <div class="container-middle{% if c.status == 'running' and url %} container-middle--linked{% endif %}"{% if c.status == 'running' and url %} data-url="{{ url }}"{% endif %}>
+        <span class="container-name" title="{{ c.name }}">{{ c.name }}</span>
+        <span class="container-uptime">{{ c.uptime if c.status == 'running' else '' }}</span>
+      </div>
+      {% if c.status == 'running' %}
+        {% if c.name == 'ops-dashboard' %}
+          <button class="btn-power btn-power--stop" disabled title="Cannot stop this container">&#x23FB;</button>
+        {% elif c.name in protected_containers %}
+          <button
+            class="btn-power btn-power--stop"
+            hx-post="/api/containers/{{ c.name }}/stop"
+            hx-target="#containers-list"
+            hx-swap="innerHTML"
+            hx-disabled-elt="this"
+            data-protected="true"
+            data-name="{{ c.name }}"
+            title="Stop {{ c.name }}"
+          >&#x23FB;</button>
+        {% else %}
+          <button
+            class="btn-power btn-power--stop"
+            hx-post="/api/containers/{{ c.name }}/stop"
+            hx-target="#containers-list"
+            hx-swap="innerHTML"
+            hx-disabled-elt="this"
+            title="Stop {{ c.name }}"
+          >&#x23FB;</button>
+        {% endif %}
+      {% else %}
+        <button
+          class="btn-power btn-power--start"
+          hx-post="/api/containers/{{ c.name }}/start"
+          hx-target="#containers-list"
+          hx-swap="innerHTML"
+          hx-disabled-elt="this"
+          title="Start {{ c.name }}"
+        >&#x23FB;</button>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+{% endif %}

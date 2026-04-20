@@ -1,0 +1,108 @@
+{% if stats.error %}
+  <p class="widget-error">Vault unreachable. Check the catacombs.</p>
+
+{% else %}
+  <!-- Parity sync progress (only shown when active) -->
+  {% if stats.resync_active %}
+  <div class="stat-row mb-8">
+    <span class="stat-label">Parity check</span>
+    <span class="stat-value stat-value--secondary text-amber">{{ stats.resync_pct }}%</span>
+  </div>
+  <div class="progress-bar-wrap mb-12">
+    <div class="progress-bar disk-bar--parity" style="width: {{ stats.resync_pct }}%"></div>
+  </div>
+  {% endif %}
+
+  <!-- Disk table -->
+  <table class="container-table">
+    <thead>
+      <tr>
+        <th>Disk</th>
+        <th>Status</th>
+        <th class="text-right">Temp</th>
+        <th class="text-right">Usage</th>
+      </tr>
+    </thead>
+    <tbody>
+
+      {% for disk in stats.parity_disks %}
+      <tr class="container-row">
+        <td><span class="container-name">{{ disk.name }}</span> <span class="badge badge-neutral ml-6">PARITY</span></td>
+        <td>
+          <span class="status-dot {{ 'dot-green' if disk.status == 'DISK_OK' else 'dot-red' }}" aria-label="{{ disk.status }}"></span>
+        </td>
+        <td class="cell-uptime">
+          {% if disk.temp is not none %}
+            <span class="uptime-text {{ 'temp-hot' if disk.temp > 55 else ('temp-warm' if disk.temp > 40 else 'temp-ok') }}">{{ disk.temp }}&deg;C</span>
+          {% else %}
+            <span class="uptime-text temp-ok">standby</span>
+          {% endif %}
+        </td>
+        <td class="text-right">
+          {% if disk.used_pct is not none %}
+            <span class="disk-usage">{{ disk.used_gb }} / {{ disk.size_gb }} GB</span>
+            <div class="disk-bar-wrap">
+              <div class="disk-bar {{ 'disk-bar--crit' if disk.used_pct > 90 else ('disk-bar--warn' if disk.used_pct > 75 else 'disk-bar--ok') }}" style="width: {{ disk.used_pct }}%"></div>
+            </div>
+          {% else %}
+            <span class="disk-usage text-dim">&mdash;</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+
+      {% for disk in stats.data_disks %}
+      <tr class="container-row">
+        <td><span class="container-name">{{ disk.name }}</span> <span class="badge badge-neutral ml-6">DATA</span></td>
+        <td>
+          <span class="status-dot {{ 'dot-green' if disk.status == 'DISK_OK' else 'dot-red' }}" aria-label="{{ disk.status }}"></span>
+        </td>
+        <td class="cell-uptime">
+          {% if disk.temp is not none %}
+            <span class="uptime-text {{ 'temp-hot' if disk.temp > 55 else ('temp-warm' if disk.temp > 40 else 'temp-ok') }}">{{ disk.temp }}&deg;C</span>
+          {% else %}
+            <span class="uptime-text temp-ok">standby</span>
+          {% endif %}
+        </td>
+        <td class="text-right">
+          {% if disk.used_pct is not none %}
+            <span class="disk-usage">{{ disk.used_gb }} / {{ disk.size_gb }} GB</span>
+            <div class="disk-bar-wrap">
+              <div class="disk-bar {{ 'disk-bar--crit' if disk.used_pct > 90 else ('disk-bar--warn' if disk.used_pct > 75 else 'disk-bar--ok') }}" style="width: {{ disk.used_pct }}%"></div>
+            </div>
+          {% else %}
+            <span class="disk-usage text-dim">&mdash;</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+
+      {% for disk in stats.cache_disks %}
+      <tr class="container-row">
+        <td><span class="container-name">{{ disk.name }}</span> <span class="badge badge-neutral ml-6">CACHE</span></td>
+        <td>
+          <span class="status-dot {{ 'dot-green' if disk.status == 'DISK_OK' else 'dot-red' }}" aria-label="{{ disk.status }}"></span>
+        </td>
+        <td class="cell-uptime">
+          {% if disk.temp is not none %}
+            <span class="uptime-text {{ 'temp-hot' if disk.temp > 55 else ('temp-warm' if disk.temp > 40 else 'temp-ok') }}">{{ disk.temp }}&deg;C</span>
+          {% else %}
+            <span class="uptime-text temp-ok">standby</span>
+          {% endif %}
+        </td>
+        <td class="text-right">
+          {% if disk.used_pct is not none %}
+            <span class="disk-usage">{{ disk.used_gb }} / {{ disk.size_gb }} GB</span>
+            <div class="disk-bar-wrap">
+              <div class="disk-bar {{ 'disk-bar--crit' if disk.used_pct > 90 else ('disk-bar--warn' if disk.used_pct > 75 else 'disk-bar--ok') }}" style="width: {{ disk.used_pct }}%"></div>
+            </div>
+          {% else %}
+            <span class="disk-usage text-dim">&mdash;</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+
+    </tbody>
+  </table>
+{% endif %}

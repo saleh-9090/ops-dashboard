@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}NazarickHQ{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+
+  <!-- Docker Containers widget -->
+  <div class="card widget-docker card--{{ docker_state }}">
+    <div class="widget-header">
+      <span class="widget-label">DOCKER</span>
+      <span class="widget-summary">
+        <span class="summary-hero">{{ docker_running }}</span><span class="summary-sep">/</span><span class="summary-total">{{ docker_total }}</span>
+        <span class="summary-text">running</span>
+      </span>
+    </div>
+    <div
+      id="containers-list"
+      class="widget-content"
+      hx-get="/api/widgets/containers"
+      hx-trigger="load, every 10s"
+      hx-swap="innerHTML"
+    ></div>
+  </div>
+
+  <!-- Unraid array widget -->
+  <div class="card widget-unraid card--{{ unraid_state }}">
+    <div class="widget-header">
+      <span class="widget-label">VAULT</span>
+      <span class="widget-header-status">
+        <span class="status-dot {{ 'dot-green' if unraid_array_ok else 'dot-red' }}"></span>
+        <span class="widget-header-status-text">Array</span>
+      </span>
+    </div>
+    <div
+      id="unraid-stats"
+      class="widget-content"
+      hx-get="/api/widgets/unraid"
+      hx-trigger="load, every 60s"
+      hx-target="#unraid-stats"
+      hx-swap="innerHTML"
+    ></div>
+  </div>
+
+  <!-- Pi-hole widget -->
+  <div class="card widget-pihole card--{{ pihole_state }}" id="pihole-widget">
+    <div class="widget-header">
+      <span class="widget-label">SHIELD</span>
+      <span class="widget-header-status">
+        <span class="status-dot {{ 'dot-green' if pihole_blocking else 'dot-amber' }}"></span>
+        <span class="widget-header-status-text">{{ 'Blocking' if pihole_blocking else 'Paused' }}</span>
+      </span>
+    </div>
+    <div
+      id="pihole-stats"
+      class="widget-content"
+      hx-get="/api/widgets/pihole"
+      hx-trigger="load, every 30s"
+      hx-target="#pihole-stats"
+      hx-swap="innerHTML"
+    ></div>
+  </div>
+
+  <!-- n8n widget -->
+  <div class="card widget-n8n card--{{ n8n_state }}">
+    <div class="widget-header">
+      <span class="widget-label">AUTOMATIONS</span>
+      <span class="widget-header-stat">{{ n8n_active }} active</span>
+    </div>
+    <div
+      id="n8n-stats"
+      class="widget-content"
+      hx-get="/api/widgets/n8n"
+      hx-trigger="load, every 30s"
+      hx-target="#n8n-stats"
+      hx-swap="innerHTML"
+    ></div>
+  </div>
+
+  <!-- SEC+ Countdown widget -->
+  <div class="card widget-exam card--{{ exam_state }}">
+    <div
+      id="study-countdown"
+      class="widget-content"
+      hx-get="/api/widgets/study_countdown"
+      hx-trigger="load"
+      hx-target="#study-countdown"
+      hx-swap="innerHTML"
+    ></div>
+  </div>
+
+  <!-- CertDrill widget -->
+  <div class="card widget-certdrill card--{{ certdrill_state }}">
+    <div class="widget-header">
+      <span class="widget-label">DRILL STATUS</span>
+      {% if certdrill_last %}<span class="widget-header-stat">{{ certdrill_last }}</span>{% endif %}
+    </div>
+    <div
+      id="study-certdrill"
+      class="widget-content"
+      hx-get="/api/widgets/study_certdrill"
+      hx-trigger="load, every 60s"
+      hx-target="#study-certdrill"
+      hx-swap="innerHTML"
+    ></div>
+  </div>
+
+</div>
+{% endblock %}

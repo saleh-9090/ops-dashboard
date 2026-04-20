@@ -1,0 +1,32 @@
+{% if stats.error %}
+  <p class="widget-error">Automations disconnected.</p>
+
+{% else %}
+  <!-- Execution list is primary content -->
+  {% if stats.executions %}
+    {% set all_unknown = stats.executions | selectattr('workflow_name', 'equalto', 'Unknown') | list | length == stats.executions | length %}
+    {% if all_unknown %}
+      <p class="widget-empty text-italic">Workflows hidden — check n8n API key permissions.</p>
+    {% endif %}
+
+    <div class="n8n-exec-list">
+      {% for ex in stats.executions %}
+      <div class="n8n-exec-row {{ 'row-failed' if ex.status == 'error' }}">
+        <span class="status-dot {{ 'dot-green' if ex.status == 'success' else ('dot-red' if ex.status == 'error' else 'dot-amber') }}" aria-label="{{ ex.status }}"></span>
+        <span class="container-name">{{ ex.workflow_name }}</span>
+        {% if ex.status == 'error' %}
+          <span class="badge badge-red ml-6">FAIL</span>
+        {% elif ex.status == 'running' %}
+          <span class="badge badge-amber ml-6">RUNNING</span>
+        {% endif %}
+        <span class="n8n-exec-time">
+          {% if ex.finished_at %}{{ ex.finished_at }}{% else %}running...{% endif %}
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="widget-empty">No executions yet. The gears are still.</p>
+  {% endif %}
+
+{% endif %}

@@ -1,0 +1,1146 @@
+/* ============================================================
+   Design tokens (Phase 5B)
+   ============================================================ */
+:root {
+  /* Backgrounds */
+  --bg:                    #080B14;
+  --surface-nominal:       rgba(255, 255, 255, 0.07);
+  --surface-warning:       rgba(245, 158, 11, 0.06);
+  --surface-critical:      rgba(220, 38, 38, 0.08);
+  --surface-row-hover:     rgba(255, 255, 255, 0.06);
+  --surface-row-fail:      rgba(220, 38, 38, 0.06);
+
+  /* Borders */
+  --border-nominal:        rgba(255, 255, 255, 0.13);
+  --border-warning:        rgba(245, 158, 11, 0.2);
+  --border-critical:       rgba(220, 38, 38, 0.25);
+
+  /* Legacy alias */
+  --border:                rgba(255, 255, 255, 0.13);
+
+  /* Text */
+  --text-primary:          #F1F5F9;
+  --text-secondary:        #64748B;
+  --text-muted:            #475569;
+
+  /* Semantic colors */
+  --accent:                #FF6363;
+  --green:                 #22C55E;
+  --red:                   #DC2626;
+  --amber:                 #F59E0B;
+
+  /* Glows */
+  --glow-nominal:          0 8px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --glow-warning:          0 8px 32px rgba(245, 158, 11, 0.1), 0 0 0 1px rgba(245, 158, 11, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --glow-critical:         0 8px 32px rgba(220, 38, 38, 0.12), 0 0 0 1px rgba(220, 38, 38, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --glow-accent:           0 8px 32px rgba(255, 99, 99, 0.06);
+
+  /* Fonts */
+  --font-display:          'Kalam', cursive;
+  --font-body:             'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono:             'JetBrains Mono', monospace;
+
+  /* Card geometry */
+  --card-radius:           14px;
+  --card-padding:          20px;
+  --card-padding-compact:  16px;
+
+  /* Transitions */
+  --transition-fast:       0.15s ease;
+  --transition-state:      0.4s ease;
+}
+
+/* ============================================================
+   Reset & base
+   ============================================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 900px 700px at 12% 15%, rgba(147, 17, 34, 0.10) 0%, transparent 70%),
+    radial-gradient(ellipse 700px 600px at 88% 75%, rgba(13, 31, 63, 0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 600px 500px at 55% 50%, rgba(26, 39, 80, 0.08) 0%, transparent 70%);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.6;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ============================================================
+   Accent line at top of page (Phase 5E)
+   ============================================================ */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), transparent 80%);
+  z-index: 200;
+}
+
+/* ============================================================
+   Noise texture overlay
+   ============================================================ */
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.15;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+}
+
+/* ============================================================
+   Navbar
+   ============================================================ */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 32px;
+  height: 56px;
+  background: rgba(8, 11, 20, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo svg {
+  flex-shrink: 0;
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--text-primary);
+  letter-spacing: 0.01em;
+  user-select: none;
+}
+
+.wordmark-accent {
+  color: var(--accent);
+}
+
+/* ============================================================
+   Main layout
+   ============================================================ */
+.main-content {
+  position: relative;
+  z-index: 1;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 12px 32px 64px;
+}
+
+/* ============================================================
+   Tomb tagline — iconic brand statement
+   ============================================================ */
+.tomb-tagline {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  text-align: center;
+  padding: 16px 0 20px;
+  letter-spacing: 0.03em;
+  background: linear-gradient(120deg, var(--text-primary) 0%, #e05555 60%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  user-select: none;
+  position: relative;
+  z-index: 1;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* ============================================================
+   Dashboard grid (Phase 5A — named areas)
+   ============================================================ */
+.dashboard-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-areas:
+    "certdrill certdrill exam"
+    "pihole    n8n       n8n"
+    "docker    docker    unraid";
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.widget-docker     { grid-area: docker; }
+.widget-unraid     { grid-area: unraid; }
+.widget-pihole     { grid-area: pihole; }
+.widget-n8n        { grid-area: n8n; }
+.widget-exam       { grid-area: exam; }
+.widget-certdrill  { grid-area: certdrill; }
+
+/* ============================================================
+   Card (Phase 5B — dynamic states)
+   ============================================================ */
+.card {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-nominal);
+  border: 1px solid var(--border-nominal);
+  box-shadow: var(--glow-nominal);
+  border-radius: var(--card-radius);
+  padding: var(--card-padding);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: background var(--transition-state), border-color var(--transition-state), box-shadow var(--transition-state);
+}
+
+.card--warning  {
+  background: var(--surface-warning);
+  border-color: var(--border-warning);
+  box-shadow: var(--glow-warning);
+}
+
+.card--critical {
+  background: var(--surface-critical);
+  border-color: var(--border-critical);
+  box-shadow: var(--glow-critical);
+}
+
+/* ============================================================
+   HTMX shimmer loading indicator (Phase 5D)
+   ============================================================ */
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.card.htmx-request::before {
+  opacity: 1;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%, 100% { transform: translateX(-100%); }
+  50%       { transform: translateX(100%); }
+}
+
+/* ============================================================
+   Widget header (Phase 5A — Stripe pattern)
+   ============================================================ */
+.widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.widget-label {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+/* Widget header — status dot + text */
+.widget-header-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.widget-header-status-text {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.widget-header-stat {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+/* ============================================================
+   Widget summary — Docker aggregate counter
+   ============================================================ */
+.widget-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.summary-hero {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--green);
+  line-height: 1;
+}
+
+.card--warning .summary-hero  { color: var(--amber); }
+.card--critical .summary-hero { color: var(--red); }
+
+.summary-sep {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  color: var(--text-muted);
+  margin: 0 1px;
+}
+
+.summary-total {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.summary-text {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-left: 6px;
+}
+
+/* ============================================================
+   Content swap transitions (Phase 5D)
+   ============================================================ */
+.widget-content {
+  transition: opacity var(--transition-fast);
+}
+
+.widget-content.htmx-swapping {
+  opacity: 0.4;
+}
+
+/* ============================================================
+   Docker container list — flex rows (Phase 5C)
+   ============================================================ */
+.container-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.container-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  transition: background var(--transition-fast);
+}
+
+.container-row:last-child {
+  border-bottom: none;
+}
+
+.container-row:hover {
+  background: transparent;
+}
+
+.container-middle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+
+.container-middle--linked {
+  cursor: pointer;
+}
+
+.container-row:hover .container-middle {
+  background: var(--surface-row-hover);
+  transform: translateY(-2px);
+}
+
+.container-row.row-stopped {
+  opacity: 0.5;
+}
+
+/* ============================================================
+   Status dot
+   ============================================================ */
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot-green {
+  background-color: var(--green);
+  box-shadow: 0 0 6px var(--green);
+}
+
+.dot-red {
+  background-color: var(--red);
+  box-shadow: 0 0 6px var(--red);
+}
+
+.dot-amber {
+  background-color: var(--amber);
+  box-shadow: 0 0 6px var(--amber);
+}
+
+/* ============================================================
+   Container name
+   ============================================================ */
+.container-name {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-primary);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   Uptime
+   ============================================================ */
+.container-uptime {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Legacy alias used in Unraid/n8n tables */
+.uptime-text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.cell-uptime {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   Badge
+   ============================================================ */
+.badge {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 4px;
+  line-height: 1.6;
+}
+
+.badge-green {
+  background: rgba(34, 197, 94, 0.12);
+  color: var(--green);
+  border: 1px solid rgba(34, 197, 94, 0.25);
+}
+
+.badge-red {
+  background: rgba(220, 38, 38, 0.12);
+  color: var(--red);
+  border: 1px solid rgba(220, 38, 38, 0.25);
+}
+
+.badge-amber {
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--amber);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.badge-neutral {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ============================================================
+   Action buttons (Phase 5D — feedback)
+   ============================================================ */
+.btn-action {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: opacity var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.btn-action:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.btn-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-stop {
+  background: rgba(220, 38, 38, 0.12);
+  color: var(--red);
+  border-color: rgba(220, 38, 38, 0.25);
+}
+
+.btn-stop:hover:not(:disabled) {
+  background: rgba(220, 38, 38, 0.22);
+}
+
+.btn-start {
+  background: rgba(34, 197, 94, 0.12);
+  color: var(--green);
+  border-color: rgba(34, 197, 94, 0.25);
+}
+
+.btn-start:hover:not(:disabled) {
+  background: rgba(34, 197, 94, 0.22);
+}
+
+/* Inline confirm pattern (Phase 5D) */
+.btn-confirming {
+  background: rgba(220, 38, 38, 0.3) !important;
+  border-color: var(--red) !important;
+  animation: pulse-warn 0.8s ease-in-out infinite;
+}
+
+@keyframes pulse-warn {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.2); }
+  50%       { box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.1); }
+}
+
+/* ============================================================
+   Stat rows (Pihole, Unraid, SEC+)
+   ============================================================ */
+.pihole-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.stat-row--muted {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.stat-label {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.stat-value {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.stat-row--primary .stat-value {
+  font-size: 28px;
+}
+
+.stat-value--healthy {
+  color: var(--green);
+}
+
+.stat-value--accent {
+  color: var(--accent);
+}
+
+.stat-value--secondary {
+  font-size: 16px;
+}
+
+.stat-value--muted {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+/* Progress bar */
+.progress-bar-wrap {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: -4px;
+}
+
+.progress-bar {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width 0.4s ease;
+  max-width: 100%;
+}
+
+/* Pihole toggle section */
+.pihole-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.btn-toggle {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: opacity var(--transition-fast), background var(--transition-fast);
+}
+
+.btn-toggle--pause {
+  background: rgba(255, 99, 99, 0.12);
+  color: var(--accent);
+  border-color: rgba(255, 99, 99, 0.25);
+}
+
+.btn-toggle--pause:hover {
+  background: rgba(255, 99, 99, 0.22);
+}
+
+.btn-toggle--resume {
+  background: rgba(34, 197, 94, 0.12);
+  color: var(--green);
+  border-color: rgba(34, 197, 94, 0.25);
+}
+
+.btn-toggle--resume:hover {
+  background: rgba(34, 197, 94, 0.22);
+}
+
+.btn-toggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.toggle-status {
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.toggle-status--active {
+  color: var(--green);
+}
+
+.toggle-status--paused {
+  color: var(--amber);
+}
+
+/* ============================================================
+   Unraid temp colors (Phase 5C)
+   ============================================================ */
+.temp-ok     { color: var(--text-secondary); }
+.temp-warm   { color: var(--amber); }
+.temp-hot    { color: var(--red); }
+
+/* ============================================================
+   Container table (Unraid, n8n legacy)
+   ============================================================ */
+.container-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+}
+
+.container-table thead th {
+  text-align: left;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  padding: 0 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.container-table thead th:first-child {
+  padding-left: 0;
+}
+
+.container-table tr.container-row {
+  display: table-row;
+  border-bottom: 1px solid var(--border);
+  transition: background var(--transition-fast);
+}
+
+.container-table tr.container-row:last-child {
+  border-bottom: none;
+}
+
+.container-table tr.container-row:hover {
+  background: var(--surface-row-hover);
+}
+
+.container-table td {
+  padding: 8px 8px;
+  vertical-align: middle;
+}
+
+.container-table td:first-child {
+  padding-left: 0;
+  width: 28px;
+}
+
+/* n8n failed row background (Phase 5C) */
+.container-table tr.row-failed {
+  background: var(--surface-row-fail);
+}
+
+.cell-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cell-status {
+  width: 28px;
+}
+
+.cell-action {
+  text-align: right;
+  white-space: nowrap;
+  width: 72px;
+}
+
+/* ============================================================
+   SEC+ Countdown — Kalam hero (Phase 5C)
+   ============================================================ */
+.countdown-center {
+  text-align: center;
+  padding: 12px 0;
+}
+
+.countdown-hero {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.countdown-hero--safe     { color: var(--text-primary); }
+.countdown-hero--warning  { color: var(--amber); }
+.countdown-hero--critical { color: var(--red); text-shadow: 0 0 20px rgba(220, 38, 38, 0.3); }
+
+.countdown-label {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+}
+
+/* Progress bar color classes */
+.progress-bar--accent { background: var(--accent); }
+.progress-bar--amber  { background: var(--amber); }
+.progress-bar--green  { background: var(--green); }
+
+/* ============================================================
+   CertDrill — topic accuracy bars (Phase 5C)
+   ============================================================ */
+.topic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.topic-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* topic-header styles moved to bottom of file (grid layout) */
+
+.topic-name {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.accuracy-crit { color: var(--red); }
+.accuracy-weak { color: var(--red); opacity: 0.8; }
+.accuracy-low  { color: var(--amber); }
+.accuracy-ok   { color: var(--green); }
+
+.accuracy-bar-wrap {
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.accuracy-bar {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
+
+.accuracy-bar--crit { background: var(--red); }
+.accuracy-bar--weak { background: var(--red); opacity: 0.7; }
+.accuracy-bar--low  { background: var(--amber); }
+.accuracy-bar--ok   { background: var(--green); }
+
+/* CertDrill sessions summary */
+.sessions-summary {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sessions-summary .stat-label {
+  flex-shrink: 0;
+}
+
+.session-score {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.session-score--good { color: var(--green); }
+.session-score--mid  { color: var(--amber); }
+.session-score--bad  { color: var(--red); }
+
+/* ============================================================
+   Widget error / empty states (Phase 5E)
+   ============================================================ */
+.widget-error,
+.widget-empty {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--text-secondary);
+  padding: 12px 0;
+}
+
+.widget-error {
+  color: var(--red);
+}
+
+/* ============================================================
+   Power toggle button (Docker containers)
+   ============================================================ */
+.btn-power {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+  margin-left: auto;
+  flex-shrink: 0;
+  transition: background var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.btn-power:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+.btn-power:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.btn-power--stop {
+  background: rgba(220, 38, 38, 0.12);
+  color: var(--red);
+  border-color: rgba(220, 38, 38, 0.25);
+}
+
+.btn-power--stop:hover:not(:disabled) {
+  background: rgba(220, 38, 38, 0.25);
+  box-shadow: 0 0 10px rgba(220, 38, 38, 0.3);
+}
+
+.btn-power--start {
+  background: rgba(34, 197, 94, 0.12);
+  color: var(--green);
+  border-color: rgba(34, 197, 94, 0.25);
+}
+
+.btn-power--start:hover:not(:disabled) {
+  background: rgba(34, 197, 94, 0.25);
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.3);
+}
+
+/* ============================================================
+   Disk usage bar (Unraid)
+   ============================================================ */
+.disk-usage {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.disk-bar-wrap {
+  display: inline-block;
+  width: 48px;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+
+.disk-bar {
+  height: 100%;
+  border-radius: 2px;
+}
+
+.disk-bar--ok   { background: var(--green); }
+.disk-bar--warn { background: var(--amber); }
+.disk-bar--crit { background: var(--red); }
+
+/* ============================================================
+   SEC+ Countdown — centered fill layout
+   ============================================================ */
+.widget-exam {
+  display: flex;
+  flex-direction: column;
+}
+
+.widget-exam .widget-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+}
+
+.countdown-fill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.countdown-hero-big {
+  font-family: var(--font-display);
+  font-size: 88px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.countdown-exam-label {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.countdown-suffix-center {
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+}
+
+.countdown-date {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 6px;
+}
+
+/* ============================================================
+   CertDrill — topic header grid alignment
+   ============================================================ */
+.topic-header {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.topic-accuracy {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+  min-width: 36px;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   Utility classes — inline style replacements (Phase 5F)
+   ============================================================ */
+.text-amber      { color: var(--amber); }
+.text-right      { text-align: right; }
+.text-italic     { font-style: italic; }
+.text-dim        { opacity: 0.4; }
+.mb-8            { margin-bottom: 8px; }
+.mb-12           { margin-bottom: 12px; }
+.ml-6            { margin-left: 6px; }
+.badge-weak      { opacity: 0.8; }
+
+/* Disk bar parity color (amber for parity sync) */
+.disk-bar--parity { background: var(--amber); }
+
+/* ============================================================
+   n8n execution list — flex rows (Phase 5F)
+   ============================================================ */
+.n8n-exec-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.n8n-exec-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  transition: background var(--transition-fast);
+}
+
+.n8n-exec-row:last-child {
+  border-bottom: none;
+}
+
+.n8n-exec-row:hover {
+  background: var(--surface-row-hover);
+}
+
+.n8n-exec-row.row-failed {
+  background: var(--surface-row-fail);
+}
+
+.n8n-exec-time {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+/* ============================================================
+   Responsive (Phase 5A — tablet + mobile)
+   ============================================================ */
+
+/* Tablet: collapse to 2-column */
+@media (max-width: 1100px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "certdrill exam"
+      "pihole    n8n"
+      "docker    unraid";
+  }
+}
+
+/* Mobile: single column */
+@media (max-width: 600px) {
+  .main-content {
+    padding: 12px 16px 48px;
+  }
+
+  .navbar {
+    padding: 0 16px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "exam"
+      "docker"
+      "unraid"
+      "pihole"
+      "n8n"
+      "certdrill";
+  }
+
+  .card {
+    padding: var(--card-padding-compact);
+  }
+
+  .container-uptime {
+    display: none;
+  }
+}

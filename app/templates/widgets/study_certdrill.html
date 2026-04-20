@@ -1,0 +1,47 @@
+{% if certdrill.error %}
+  {% if certdrill.reason == 'no_file' or certdrill.reason == 'no_data' %}
+    <p class="widget-empty">No drills yet. Begin your training.</p>
+  {% else %}
+    <p class="widget-error">CertDrill unavailable</p>
+  {% endif %}
+
+{% else %}
+
+  <!-- Topic accuracy bars -->
+  {% if certdrill.topics %}
+  <div class="topic-list">
+    {% for t in certdrill.topics %}
+    <div class="topic-item">
+      <div class="topic-header">
+        <span class="topic-name" title="{{ t.name }}">{{ t.name }}</span>
+        {% if t.accuracy == 0 %}
+          <span class="badge badge-red">CRIT</span>
+        {% elif t.accuracy < 40 %}
+          <span class="badge badge-red badge-weak">WEAK</span>
+        {% elif t.accuracy < 70 %}
+          <span class="badge badge-amber">LOW</span>
+        {% else %}
+          <span></span>
+        {% endif %}
+        <span class="topic-accuracy {% if t.accuracy == 0 %}accuracy-crit{% elif t.accuracy < 40 %}accuracy-weak{% elif t.accuracy < 70 %}accuracy-low{% else %}accuracy-ok{% endif %}">{{ t.accuracy }}%</span>
+      </div>
+      <div class="accuracy-bar-wrap">
+        <div class="accuracy-bar {% if t.accuracy == 0 %}accuracy-bar--crit{% elif t.accuracy < 40 %}accuracy-bar--weak{% elif t.accuracy < 70 %}accuracy-bar--low{% else %}accuracy-bar--ok{% endif %}" style="width: {{ t.accuracy }}%"></div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Recent sessions — collapsed to single line with last 3 scores -->
+  {% if certdrill.sessions %}
+  <div class="sessions-summary">
+    <span class="stat-label">Recent</span>
+    {% for s in certdrill.sessions[:3] %}
+      {% set pct_val = s.pct|replace('%','')|int %}
+      <span class="session-score {% if pct_val >= 70 %}session-score--good{% elif pct_val >= 50 %}session-score--mid{% else %}session-score--bad{% endif %}">{{ s.pct }}</span>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+{% endif %}

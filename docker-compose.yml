@@ -1,0 +1,34 @@
+version: "3.8"
+services:
+  docker-socket-proxy:
+    image: tecnativa/docker-socket-proxy
+    container_name: docker-socket-proxy
+    environment:
+      - CONTAINERS=1
+      - POST=1
+      - ALLOW_START=1
+      - ALLOW_STOP=1
+      - ALLOW_RESTARTS=1
+      - IMAGES=0
+      - VOLUMES=0
+      - NETWORKS=0
+      - EXEC=0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    restart: unless-stopped
+
+  ops-dashboard:
+    build: .
+    container_name: ops-dashboard
+    ports:
+      - "8010:8010"
+    env_file: .env
+    environment:
+      - DOCKER_HOST=tcp://docker-socket-proxy:2375
+    volumes:
+      - ./app:/app/app
+      - /var/local/emhttp:/emhttp:ro
+      - /mnt/user/appdata/certdrill/output:/certdrill-output:ro
+    depends_on:
+      - docker-socket-proxy
+    restart: unless-stopped

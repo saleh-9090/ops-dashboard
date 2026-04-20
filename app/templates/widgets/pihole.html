@@ -1,0 +1,55 @@
+{% if stats.error %}
+  <p class="widget-error">Shield offline. DNS unprotected.</p>
+
+{% else %}
+  <div class="pihole-stats">
+
+    <!-- Primary stat: total queries -->
+    <div class="stat-row stat-row--primary">
+      <span class="stat-label">Queries today</span>
+      <span class="stat-value">{{ "{:,}".format(stats.total) }}</span>
+    </div>
+
+    <!-- Blocked count + % on same line -->
+    <div class="stat-row">
+      <span class="stat-label">Blocked</span>
+      <span class="stat-value stat-value--accent">{{ "{:,}".format(stats.blocked) }} <span class="stat-value--secondary">({{ stats.percent_blocked }}%)</span></span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" style="width: {{ stats.percent_blocked }}%"></div>
+    </div>
+
+    <!-- Active clients -->
+    <div class="stat-row">
+      <span class="stat-label">Active clients</span>
+      <span class="stat-value stat-value--secondary">{{ stats.clients }}</span>
+    </div>
+
+  </div>
+
+  <!-- Blocking toggle -->
+  {% if not blocking_error %}
+    <div class="pihole-toggle">
+      {% if blocking %}
+        <button
+          class="btn-toggle btn-toggle--pause"
+          hx-post="/api/pihole/blocking?enabled=false"
+          hx-target="#pihole-stats"
+          hx-swap="innerHTML"
+          hx-disabled-elt="this"
+        >Pause blocking</button>
+        <span class="toggle-status toggle-status--active">Blocking active</span>
+      {% else %}
+        <button
+          class="btn-toggle btn-toggle--resume"
+          hx-post="/api/pihole/blocking?enabled=true"
+          hx-target="#pihole-stats"
+          hx-swap="innerHTML"
+          hx-disabled-elt="this"
+        >Resume blocking</button>
+        <span class="toggle-status toggle-status--paused">Blocking paused</span>
+      {% endif %}
+    </div>
+  {% endif %}
+
+{% endif %}
