@@ -5,39 +5,14 @@
 {% block content %}
 <div class="dashboard-grid">
 
-  <!-- Docker Containers widget -->
-  <div class="card widget-docker card--{{ docker_state }}">
-    <div class="widget-header">
-      <span class="widget-label">DOCKER</span>
-      <span class="widget-summary">
-        <span class="summary-hero">{{ docker_running }}</span><span class="summary-sep">/</span><span class="summary-total">{{ docker_total }}</span>
-        <span class="summary-text">running</span>
-      </span>
-    </div>
+  <!-- Exam Countdown widget -->
+  <div class="card widget-exam card--{{ exam_state }}">
     <div
-      id="containers-list"
+      id="study-countdown"
       class="widget-content"
-      hx-get="/api/widgets/containers"
-      hx-trigger="load, every 10s"
-      hx-swap="innerHTML"
-    ></div>
-  </div>
-
-  <!-- Unraid array widget -->
-  <div class="card widget-unraid card--{{ unraid_state }}">
-    <div class="widget-header">
-      <span class="widget-label">VAULT</span>
-      <span class="widget-header-status">
-        <span class="status-dot {{ 'dot-green' if unraid_array_ok else 'dot-red' }}"></span>
-        <span class="widget-header-status-text">Array</span>
-      </span>
-    </div>
-    <div
-      id="unraid-stats"
-      class="widget-content"
-      hx-get="/api/widgets/unraid"
-      hx-trigger="load, every 60s"
-      hx-target="#unraid-stats"
+      hx-get="/api/widgets/study_countdown"
+      hx-trigger="load"
+      hx-target="#study-countdown"
       hx-swap="innerHTML"
     ></div>
   </div>
@@ -77,33 +52,172 @@
     ></div>
   </div>
 
-  <!-- SEC+ Countdown widget -->
-  <div class="card widget-exam card--{{ exam_state }}">
+  {# Quick-links group widgets #}
+  {% for group in link_groups %}
+  <div class="card widget-links widget-links--{{ group.group_name|lower }}">
+    <div class="widget-header">
+      <span class="widget-label">{{ group.group_name|upper }}</span>
+    </div>
+    <div class="widget-content">
+      {% with tiles=group.tiles %}{% include "widgets/quick_links.html" %}{% endwith %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <!-- Uptime monitor widget -->
+  <div class="card widget-uptime card--{{ uptime_state }}">
+    <div class="widget-header">
+      <span class="widget-label">UPTIME</span>
+      <span class="widget-summary">
+        <span class="summary-hero">{{ uptime_up }}</span><span class="summary-sep">/</span><span class="summary-total">{{ uptime_total }}</span>
+        <span class="summary-text">up</span>
+      </span>
+    </div>
     <div
-      id="study-countdown"
+      id="uptime-list"
       class="widget-content"
-      hx-get="/api/widgets/study_countdown"
-      hx-trigger="load"
-      hx-target="#study-countdown"
+      hx-get="/api/widgets/uptime"
+      hx-trigger="load, every 30s"
+      hx-target="#uptime-list"
       hx-swap="innerHTML"
     ></div>
   </div>
 
-  <!-- CertDrill widget -->
-  <div class="card widget-certdrill card--{{ certdrill_state }}">
+  <!-- Host system widget — load / memory / temp -->
+  <div class="card widget-system card--{{ sys_state }}">
     <div class="widget-header">
-      <span class="widget-label">DRILL STATUS</span>
-      {% if certdrill_last %}<span class="widget-header-stat">{{ certdrill_last }}</span>{% endif %}
+      <span class="widget-label">SYSTEM</span>
     </div>
     <div
-      id="study-certdrill"
+      id="system-stats"
       class="widget-content"
-      hx-get="/api/widgets/study_certdrill"
+      hx-get="/api/widgets/system"
+      hx-trigger="load, every 15s"
+      hx-target="#system-stats"
+      hx-swap="innerHTML"
+    ></div>
+  </div>
+
+  <!-- SSL cert expiry widget -->
+  <div class="card widget-ssl card--{{ ssl_state }}">
+    <div class="widget-header">
+      <span class="widget-label">SSL CERTS</span>
+    </div>
+    <div
+      id="ssl-list"
+      class="widget-content"
+      hx-get="/api/widgets/ssl"
+      hx-trigger="load, every 3600s"
+      hx-target="#ssl-list"
+      hx-swap="innerHTML"
+    ></div>
+  </div>
+
+  <!-- qBit active downloads widget -->
+  <div class="card widget-qbit card--{{ qbit_state }}">
+    <div class="widget-header">
+      <span class="widget-label">DOWNLOADS</span>
+    </div>
+    <div
+      id="qbit-list"
+      class="widget-content"
+      hx-get="/api/widgets/qbit"
+      hx-trigger="load, every 10s"
+      hx-target="#qbit-list"
+      hx-swap="innerHTML"
+    ></div>
+  </div>
+
+  <!-- Nextcloud storage widget -->
+  <div class="card widget-nextcloud card--{{ nextcloud_state }}">
+    <div class="widget-header">
+      <span class="widget-label">NEXTCLOUD</span>
+    </div>
+    <div
+      id="nextcloud-stats"
+      class="widget-content"
+      hx-get="/api/widgets/nextcloud"
+      hx-trigger="load, every 300s"
+      hx-target="#nextcloud-stats"
+      hx-swap="innerHTML"
+    ></div>
+  </div>
+
+  <!-- Ollama widget -->
+  <div class="card widget-ollama card--{{ ollama_state }}">
+    <div class="widget-header">
+      <span class="widget-label">OLLAMA</span>
+    </div>
+    <div
+      id="ollama-list"
+      class="widget-content"
+      hx-get="/api/widgets/ollama"
+      hx-trigger="load, every 20s"
+      hx-target="#ollama-list"
+      hx-swap="innerHTML"
+    ></div>
+  </div>
+
+  <!-- Docker image updates widget -->
+  <div class="card widget-updates card--{{ updates_state }}">
+    <div class="widget-header">
+      <span class="widget-label">IMAGE UPDATES</span>
+      {% if updates_stale > 0 %}<span class="widget-header-stat">{{ updates_stale }} stale</span>{% endif %}
+    </div>
+    <div
+      id="updates-list"
+      class="widget-content"
+      hx-get="/api/widgets/updates"
+      hx-trigger="load, every 300s"
+      hx-target="#updates-list"
+      hx-swap="innerHTML"
+    ></div>
+  </div>
+
+  <!-- Docker status widget (small, expandable) -->
+  <div class="card widget-docker-status card--{{ docker_state }}">
+    <div class="widget-header">
+      <span class="widget-label">DOCKER</span>
+    </div>
+    <div class="widget-content">
+      {% include "widgets/docker_status.html" %}
+    </div>
+  </div>
+
+  <!-- Unraid array widget -->
+  <div class="card widget-unraid card--{{ unraid_state }}">
+    <div class="widget-header">
+      <span class="widget-label">VAULT</span>
+      <span class="widget-header-status">
+        <span class="status-dot {{ 'dot-green' if unraid_array_ok else 'dot-red' }}"></span>
+        <span class="widget-header-status-text">Array</span>
+      </span>
+    </div>
+    <div
+      id="unraid-stats"
+      class="widget-content"
+      hx-get="/api/widgets/unraid"
       hx-trigger="load, every 60s"
-      hx-target="#study-certdrill"
+      hx-target="#unraid-stats"
       hx-swap="innerHTML"
     ></div>
   </div>
 
 </div>
+
+<!-- Docker drawer (slides in from right) -->
+<div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDockerDrawer()"></div>
+<aside class="drawer" id="docker-drawer" aria-hidden="true">
+  <header class="drawer-header">
+    <h2 class="drawer-title">Containers</h2>
+    <button class="drawer-close" type="button" onclick="closeDockerDrawer()" aria-label="Close">&times;</button>
+  </header>
+  <div
+    id="containers-list"
+    class="drawer-body"
+    hx-get="/api/widgets/containers"
+    hx-trigger="load, every 10s"
+    hx-swap="innerHTML"
+  ></div>
+</aside>
 {% endblock %}

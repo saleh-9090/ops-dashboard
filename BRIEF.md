@@ -293,6 +293,13 @@ EXAM_DATE=2026-04-29
 - [x] Phase 4 — Study section + go live (deployed 2026-04-08, live at 192.168.3.150:8010)
 - [x] Phase 5 — Design overhaul (complete — see build log 2026-04-08)
 - [x] Phase 6 — Polish pass (complete — see build log 2026-04-08 polish)
+- [x] Phase 7 — Quick-links refactor (3 grouped link widgets + small Docker status + right-drawer controls, 2026-04-24)
+- [x] Phase 8 — Observability batch (uptime monitor, SYSTEM load/mem/temp, SSL cert expiry, Docker image updates, Ollama, qBit downloads, Nextcloud storage, 2026-04-24)
+- [x] Tower nav button → `tower.nazarickhq.xyz`
+- [x] Tagline spacing equalized (24/24)
+- [x] SEC+ countdown swapped to AWS SAA (June 11, 2026) — env-driven via EXAM_LABEL/EXAM_DATE/STUDY_START
+- [x] CertDrill widget removed from grid (stale post-SEC+ pass; code still present)
+- [x] PWA install — manifest + service worker, installable to phone home screen
 
 ## Context for future work
 
@@ -300,12 +307,55 @@ EXAM_DATE=2026-04-29
 > Final implementation spec: `D:/claude/lab/ops-dashboard/docs/phase5-final-implementation.md`
 > Future plans assessment: `D:/claude/lab/ops-dashboard/docs/future-plans-assessment.md`
 > Container URL map: `D:/claude/lab/ops-dashboard/app/container_urls.py`
+> Quick-links config: `D:/claude/lab/ops-dashboard/app/quick_links.py`
+> Icon set: `D:/claude/lab/ops-dashboard/app/static/icons/*.mono.svg` (dashboard-icons monochromed)
 
-Next: pick from future-plans-assessment.md (Unraid button, tagline spacing, equal-split middle row).
+**Pending (need manual step before coding):**
+- **Jellyfin now-playing widget** — create API key at `jellyfin.nazarickhq.xyz` → Admin → API Keys → set `JELLYFIN_API_KEY` in inner `.env`, then widget boilerplate can go in
+- **Immich storage widget** — same flow at `photos.nazarickhq.xyz` → Account Settings → API Keys → `IMMICH_API_KEY`
+- **Background change** (Saleh mentioned wanting to revisit)
+- From `docs/future-plans-assessment.md`: equal-split middle row (deferred — content-fit argument still stands)
 
 ---
 
 ## Build Log
+
+### 2026-04-24 — Quick-links refactor + observability batch + PWA
+
+Big day — two batches shipped end-to-end to `ops.nazarickhq.xyz`.
+
+**Batch A — quick-links refactor:**
+- Removed the big Docker container list widget (too noisy; user wanted at-a-glance + drill-down)
+- Added small `DOCKER` status widget showing "X/Y" running + click-to-open right-side drawer with the full container list + start/stop controls (reuses `widgets/containers.html`)
+- Added 3 grouped link widgets — Infrastructure (NPM, n8n, pi-hole), Media (jellyfin, qBit, grab), Personal (cloud, photos, vault, certdrill)
+- Icons: pulled from `homarr-labs/dashboard-icons`, stripped of brand colors (monochromed to `currentColor`) via `scripts/monochrome_icons.py`. Light slate default → crimson on hover. Stored at `app/static/icons/*.mono.svg`
+- qBit tile was returning "Unauthorized" when clicked from ops-dashboard (qBit CSRF rejects foreign Referers) — added `rel="noreferrer"` to all link tiles, now works
+- Removed `jellyfin` from `EXCLUDED_CONTAINERS` in `docker_client.py` — was hidden for old big-list noise reasons, now needs to be visible so its tile ungreys
+
+**Batch B — observability:**
+- **Uptime monitor** (`widgets/uptime.html` + `uptime_client.py`) — async httpx HEAD (with GET fallback on 405/501) to every public `*.nazarickhq.xyz`, 30s cache, classifies up/slow/auth/down. Self-check removed (would block the index render for 12s waiting on its own response)
+- **SYSTEM widget** — load/memory/temp tiles. Reads host `/host/proc/loadavg`, `/host/proc/meminfo`, `/host/sys/class/hwmon/*/temp*_input`. Mounted via compose `/proc:/host/proc:ro` + `/sys:/host/sys:ro`
+- **SSL CERTS widget** — parses `openssl x509 -enddate` for every cert in NPM's letsencrypt dir. Added `openssl` to Dockerfile. Must mount parent `letsencrypt/` dir (not just `live/`) because Let's Encrypt uses symlinks to `archive/`
+- **IMAGE UPDATES widget** — age-based staleness: >30d stale, >90d very_stale. Requires socket-proxy `IMAGES=1`. Skips locally-built images (ops-dashboard, grab, certdrill, etc.)
+- **OLLAMA widget** — native Ollama API via host gateway `192.168.3.150:11434`; shows loaded models + VRAM, or "no models loaded"
+- **DOWNLOADS widget (qBit)** — WebUI API with SID cookie, top 8 active torrents with progress bar/ETA, totals in footer
+- **NEXTCLOUD widget** — OCS user provisioning API for quota/usage; graceful "set credentials" message if `.env` missing
+- **Scrollable lists** — 280px max-height + crimson themed scrollbars on updates/ssl/qbit/drawer lists so tall lists don't blow out row heights
+
+**Small wins:**
+- **Tower button** in navbar right zone → `https://tower.nazarickhq.xyz/`
+- **Tagline spacing** equalized to `padding: 24px 0 12px`
+- **AWS SAA countdown** replacing SEC+; env-driven via `EXAM_LABEL`, `EXAM_DATE`, `STUDY_START`
+- **CertDrill widget** removed from grid (kept route + template for later)
+- **PWA install** — `manifest.webmanifest` + `sw.js` + meta tags; installable via Safari Share → Add to Home Screen or Chrome ⋮ → Install app
+
+**Deploy mechanics:**
+- Previously confused `/mnt/user/appdata/ops-dashboard/` vs `/mnt/user/appdata/ops-dashboard/ops-dashboard/` — the nested path is the real deploy dir. The inner `.env` is what compose reads, NOT the stale outer one. Noted in memory.
+- Image is baked (no live bind mount on the running container despite compose declaring one) so every change requires `docker-compose up -d --build` from the deploy dir. Socket proxy also recreated this session (IMAGES=1 change).
+- New compose mounts: `/proc:/host/proc:ro`, `/sys:/host/sys:ro`, `/mnt/user/appdata/Nginx-Proxy-Manager-Official/letsencrypt:/ssl-certs:ro`
+- Added deps: `openssl` CLI in Dockerfile
+
+---
 
 ### 2026-04-15 — NPM domain wiring (ops-dashboard side)
 

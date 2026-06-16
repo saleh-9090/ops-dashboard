@@ -1,0 +1,35 @@
+{% if error %}
+  <p class="widget-error">
+    {% if reason == 'no_credentials' %}Set QBIT_USER + QBIT_PASS
+    {% else %}qBit unreachable{% endif %}
+  </p>
+{% elif not active %}
+  <div class="qbit-empty">
+    <span class="qbit-sub">nothing active</span>
+    {% if totals %}
+    <span class="qbit-meta">{{ totals.total }} total · ↓ {{ totals.dl_speed }} · ↑ {{ totals.ul_speed }}</span>
+    {% endif %}
+  </div>
+{% else %}
+  <div class="qbit-list">
+    {% for t in active %}
+    <div class="qbit-row">
+      <div class="qbit-row-head">
+        <span class="qbit-name" title="{{ t.name }}">{{ t.name }}</span>
+        <span class="qbit-pct">{{ t.progress }}%</span>
+      </div>
+      <div class="qbit-bar-wrap"><div class="qbit-bar" style="width: {{ t.progress }}%"></div></div>
+      <div class="qbit-row-meta">
+        <span>↓ {{ t.dlspeed }}</span>
+        <span>{{ t.eta }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% if totals %}
+  <div class="qbit-footer">
+    <span>{{ totals.active }} active · {{ totals.total }} total</span>
+    <span>↓ {{ totals.dl_speed }} · ↑ {{ totals.ul_speed }}</span>
+  </div>
+  {% endif %}
+{% endif %}

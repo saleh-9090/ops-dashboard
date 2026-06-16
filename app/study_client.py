@@ -2,9 +2,15 @@ import os
 from datetime import date, datetime
 
 
-EXAM_DATE_STR = os.getenv("EXAM_DATE", "2026-04-20")
-STUDY_START = date(2026, 4, 1)
+EXAM_DATE_STR = os.getenv("EXAM_DATE", "2026-06-11")
+EXAM_LABEL = os.getenv("EXAM_LABEL", "AWS SAA")
+STUDY_START_STR = os.getenv("STUDY_START", "2026-04-24")
 CERTDRILL_SUMMARY = "/certdrill-output/exam-summary.md"
+
+try:
+    STUDY_START = datetime.strptime(STUDY_START_STR, "%Y-%m-%d").date()
+except ValueError:
+    STUDY_START = date(2026, 4, 24)
 
 
 def get_countdown() -> dict:
@@ -43,6 +49,7 @@ def get_countdown() -> dict:
             "progress_pct": progress_pct,
             "exam_passed": exam_passed,
             "exam_date": exam_date.strftime("%b %d, %Y"),
+            "exam_label": EXAM_LABEL,
             "error": False,
         }
     except Exception:

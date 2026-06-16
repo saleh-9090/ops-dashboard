@@ -1,0 +1,23 @@
+{% if error %}
+  <p class="widget-error">Ollama unreachable.</p>
+{% elif not models %}
+  <div class="ollama-empty">
+    <span class="ollama-hero ollama-hero--dim">0</span>
+    <span class="ollama-sub">no models loaded</span>
+    <span class="ollama-meta">v{{ version }}</span>
+  </div>
+{% else %}
+  <div class="ollama-list">
+    {% for m in models %}
+    <div class="ollama-row">
+      <span class="ollama-dot"></span>
+      <span class="ollama-name" title="{{ m.name }}">{{ m.name }}</span>
+      <span class="ollama-size">{{ m.size_gb }} GiB</span>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="ollama-footer">
+    <span>{{ models|length }} loaded</span>
+    <span>v{{ version }}</span>
+  </div>
+{% endif %}

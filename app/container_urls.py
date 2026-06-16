@@ -14,6 +14,7 @@ CONTAINER_URLS: dict[str, str] = {
     "nextcloud-app":                "https://cloud.nazarickhq.xyz",
     "immich_server":                "https://photos.nazarickhq.xyz",
     "certdrill":                    "https://certdrill.nazarickhq.xyz",
+    "study-notes":                  "https://study.nazarickhq.xyz",
     "Nginx-Proxy-Manager-Official": "https://npm.nazarickhq.xyz",
     "qbittorrent":                  "https://qbit.nazarickhq.xyz",
     "vaultwarden":                  "https://vault.nazarickhq.xyz",

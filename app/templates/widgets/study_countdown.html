@@ -3,7 +3,7 @@
 
 {% elif countdown.exam_passed %}
   <div class="countdown-fill">
-    <span class="countdown-exam-label">SEC+ EXAM</span>
+    <span class="countdown-exam-label">{{ countdown.exam_label }}</span>
     <span class="countdown-hero-big countdown-hero--safe">✓</span>
     <span class="countdown-suffix-center">exam complete</span>
     <span class="countdown-date">{{ countdown.exam_date }}</span>
@@ -11,7 +11,7 @@
 
 {% else %}
   <div class="countdown-fill">
-    <span class="countdown-exam-label">SEC+ EXAM</span>
+    <span class="countdown-exam-label">{{ countdown.exam_label }}</span>
     <span class="countdown-hero-big {% if countdown.days_remaining <= 7 %}countdown-hero--critical{% elif countdown.days_remaining <= 14 %}countdown-hero--warning{% else %}countdown-hero--safe{% endif %}">{{ countdown.days_remaining }}</span>
     <span class="countdown-suffix-center">days to exam</span>
     <span class="countdown-date">{{ countdown.exam_date }}</span>

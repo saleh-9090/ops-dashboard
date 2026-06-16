@@ -5,8 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}NazarickHQ{% endblock %}</title>
 
-  <!-- Favicon -->
+  <!-- Favicon + PWA -->
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="manifest" href="/static/manifest.webmanifest" />
+  <meta name="theme-color" content="#080B14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NazarickHQ" />
+  <link rel="apple-touch-icon" href="/static/favicon.svg" />
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/static/sw.js", { scope: "/" }).catch(() => {});
+      });
+    }
+  </script>
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,7 +30,7 @@
   />
 
   <!-- Styles -->
-  <link rel="stylesheet" href="/static/style.css?v=10" />
+  <link rel="stylesheet" href="/static/style.css?v=17" />
 
   <!-- HTMX -->
   <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
@@ -27,6 +40,31 @@
     document.addEventListener('click', function(e) {
       var mid = e.target.closest('.container-middle[data-url]');
       if (mid) window.open(mid.dataset.url, '_blank');
+    });
+  </script>
+
+  <!-- Docker drawer open/close -->
+  <script>
+    function openDockerDrawer() {
+      var d = document.getElementById('docker-drawer');
+      var b = document.getElementById('drawer-backdrop');
+      if (!d) return;
+      d.classList.add('drawer--open');
+      d.setAttribute('aria-hidden', 'false');
+      if (b) b.classList.add('drawer-backdrop--open');
+      document.body.classList.add('drawer-locked');
+    }
+    function closeDockerDrawer() {
+      var d = document.getElementById('docker-drawer');
+      var b = document.getElementById('drawer-backdrop');
+      if (!d) return;
+      d.classList.remove('drawer--open');
+      d.setAttribute('aria-hidden', 'true');
+      if (b) b.classList.remove('drawer-backdrop--open');
+      document.body.classList.remove('drawer-locked');
+    }
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeDockerDrawer();
     });
   </script>
 
@@ -62,6 +100,7 @@
 
   <!-- Navbar -->
   <nav class="navbar">
+    <div class="nav-zone nav-zone--left" aria-hidden="true"></div>
     <div class="logo">
       <svg viewBox="297 369 180 259" width="22" height="32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <path fill="#0D1F3F" d="M297.467 433.718C313.29 443.046 331.451 453.141 346.194 463.835C360.437 474.167 374.656 485.846 388.541 496.762L388.478 542.2C369.92 527.474 350.844 513.48 332.215 498.85C331.724 529.424 332.33 560.839 332.101 591.554C321.323 585.522 308.057 576.618 297.412 569.845C297.636 524.747 296.82 478.597 297.467 433.718Z"/>
@@ -72,6 +111,18 @@
         <path fill="#931122" d="M388.57 369.65C398.329 376.423 408.799 384.978 418.387 392.261L418.417 411.264C424.297 414.973 429.456 417.936 435.556 421.282L444.573 417.795L444.506 403.4C454.749 397.778 467.17 391.271 477.051 385.229C477.087 396.785 476.72 411.523 477.283 422.824L432.476 449.604C417.748 441.161 403.157 432.37 388.42 424.031C388.884 406.281 388.429 387.579 388.57 369.65Z"/>
       </svg>
       <span class="wordmark">Nazarick<span class="wordmark-accent">HQ</span></span>
+    </div>
+    <div class="nav-zone nav-zone--right">
+      <a href="https://tower.nazarickhq.xyz/" target="_blank" rel="noopener noreferrer" class="nav-btn" title="Open Unraid (Tower)" aria-label="Open Unraid">
+        <svg viewBox="0 0 24 24" width="18" height="18" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="3"  y="4"  width="18" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <rect x="3"  y="11" width="18" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <rect x="3"  y="18" width="18" height="3" rx="0.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <circle cx="6"  cy="6.5"  r="0.9" fill="currentColor"/>
+          <circle cx="6"  cy="13.5" r="0.9" fill="currentColor"/>
+        </svg>
+        <span class="nav-btn-label">TOWER</span>
+      </a>
     </div>
   </nav>
 

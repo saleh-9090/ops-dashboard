@@ -1,0 +1,17 @@
+{% if error %}
+  <p class="widget-error">
+    {% if reason == 'no_credentials' %}Set NEXTCLOUD_USER + NEXTCLOUD_PASS
+    {% else %}Nextcloud unreachable{% endif %}
+  </p>
+{% elif stats.unlimited %}
+  <div class="storage-tile">
+    <span class="storage-hero">{{ stats.used_gb }}<span class="storage-unit">GiB</span></span>
+    <span class="storage-sub">used · unlimited quota</span>
+  </div>
+{% else %}
+  <div class="storage-tile">
+    <span class="storage-hero {% if stats.used_pct >= 95 %}storage-hero--crit{% elif stats.used_pct >= 85 %}storage-hero--warn{% endif %}">{{ stats.used_pct }}<span class="storage-unit">%</span></span>
+    <span class="storage-sub">{{ stats.used_gb }} / {{ stats.total_gb }} GiB</span>
+    <div class="storage-bar-wrap"><div class="storage-bar {% if stats.used_pct >= 95 %}storage-bar--crit{% elif stats.used_pct >= 85 %}storage-bar--warn{% endif %}" style="width: {{ stats.used_pct }}%"></div></div>
+  </div>
+{% endif %}

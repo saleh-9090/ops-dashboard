@@ -16,7 +16,6 @@ EXCLUDED_CONTAINERS = {
     "homarr",
     "homepage",
     "OpenClaw",
-    "jellyfin",
     "sonarr",
     "radarr",
     "jellyseerr",

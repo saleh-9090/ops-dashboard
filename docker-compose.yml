@@ -9,7 +9,7 @@ services:
       - ALLOW_START=1
       - ALLOW_STOP=1
       - ALLOW_RESTARTS=1
-      - IMAGES=0
+      - IMAGES=1
       - VOLUMES=0
       - NETWORKS=0
       - EXEC=0
@@ -29,6 +29,9 @@ services:
       - ./app:/app/app
       - /var/local/emhttp:/emhttp:ro
       - /mnt/user/appdata/certdrill/output:/certdrill-output:ro
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /mnt/user/appdata/Nginx-Proxy-Manager-Official/letsencrypt:/ssl-certs:ro
     depends_on:
       - docker-socket-proxy
     restart: unless-stopped

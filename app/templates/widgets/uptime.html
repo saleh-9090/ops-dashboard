@@ -1,0 +1,18 @@
+{% if not results %}
+  <p class="widget-empty">No targets configured.</p>
+{% else %}
+  <div class="uptime-grid">
+    {% for r in results %}
+    <div
+      class="uptime-row uptime-row--{{ r.status }}"
+      title="{{ r.url }} — {{ r.status }}{% if r.code %} ({{ r.code }}){% endif %}{% if r.latency_ms %}, {{ r.latency_ms }}ms{% endif %}{% if r.error %} — {{ r.error }}{% endif %}"
+    >
+      <span class="uptime-dot uptime-dot--{{ r.status }}"></span>
+      <span class="uptime-label">{{ r.label }}</span>
+      <span class="uptime-meta">
+        {% if r.latency_ms is not none %}{{ r.latency_ms }}ms{% elif r.error %}err{% else %}—{% endif %}
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+{% endif %}

@@ -1,0 +1,42 @@
+{% set load = stats.load %}
+{% set mem = stats.memory %}
+{% set temp = stats.temp %}
+<div class="sys-grid">
+
+  <div class="sys-tile">
+    <span class="sys-label">LOAD</span>
+    {% if load.error %}
+      <span class="sys-hero sys-hero--dim">—</span>
+      <span class="sys-sub">unavailable</span>
+    {% else %}
+      <span class="sys-hero">{{ "%.2f"|format(load.load_1) }}</span>
+      <span class="sys-sub">5m {{ "%.2f"|format(load.load_5) }} · 15m {{ "%.2f"|format(load.load_15) }}</span>
+      <div class="sys-bar-wrap"><div class="sys-bar {% if load.load_pct_1 >= 100 %}sys-bar--crit{% elif load.load_pct_1 >= 80 %}sys-bar--warn{% endif %}" style="width: {{ [load.load_pct_1, 100]|min }}%"></div></div>
+      <span class="sys-sub sys-sub--muted">{{ load.cores }} cores</span>
+    {% endif %}
+  </div>
+
+  <div class="sys-tile">
+    <span class="sys-label">MEMORY</span>
+    {% if mem.error %}
+      <span class="sys-hero sys-hero--dim">—</span>
+      <span class="sys-sub">unavailable</span>
+    {% else %}
+      <span class="sys-hero">{{ mem.used_pct }}<span class="sys-unit">%</span></span>
+      <span class="sys-sub">{{ mem.used_gb }} / {{ mem.total_gb }} GiB</span>
+      <div class="sys-bar-wrap"><div class="sys-bar {% if mem.used_pct >= 95 %}sys-bar--crit{% elif mem.used_pct >= 85 %}sys-bar--warn{% endif %}" style="width: {{ mem.used_pct }}%"></div></div>
+    {% endif %}
+  </div>
+
+  <div class="sys-tile">
+    <span class="sys-label">CPU TEMP</span>
+    {% if temp.error %}
+      <span class="sys-hero sys-hero--dim">—</span>
+      <span class="sys-sub">no sensor</span>
+    {% else %}
+      <span class="sys-hero {% if temp.temp_c >= 85 %}sys-hero--crit{% elif temp.temp_c >= 70 %}sys-hero--warn{% endif %}">{{ temp.temp_c|int }}<span class="sys-unit">°C</span></span>
+      <span class="sys-sub">{{ temp.label }}</span>
+    {% endif %}
+  </div>
+
+</div>

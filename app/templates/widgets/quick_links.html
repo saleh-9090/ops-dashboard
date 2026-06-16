@@ -1,0 +1,19 @@
+<div class="links-grid">
+  {% for tile in tiles %}
+    {% set is_running = tile.status == 'running' %}
+    {% set clickable = is_running and tile.url %}
+    <{% if clickable %}a href="{{ tile.url }}" target="_blank" rel="noopener noreferrer"{% else %}div aria-disabled="true"{% endif %}
+      class="link-tile {% if not is_running %}link-tile--down{% endif %} {% if not tile.url %}link-tile--nolink{% endif %}"
+      title="{{ tile.label }}{% if not is_running %} — stopped{% elif not tile.url %} — no URL{% endif %}"
+    >
+      <div class="link-icon">
+        {% if tile.icon_svg %}
+          {{ tile.icon_svg|safe }}
+        {% else %}
+          <span class="link-letter">{{ tile.letter }}</span>
+        {% endif %}
+      </div>
+      <span class="link-label">{{ tile.label }}</span>
+    </{% if clickable %}a{% else %}div{% endif %}>
+  {% endfor %}
+</div>

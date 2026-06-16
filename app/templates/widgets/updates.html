@@ -1,0 +1,16 @@
+{% if error or not results %}
+  <p class="widget-empty">No image data.</p>
+{% else %}
+  <div class="updates-list">
+    {% for r in results %}
+    <div class="updates-row updates-row--{{ r.status }}" title="{{ r.image }}">
+      <span class="updates-dot updates-dot--{{ r.status }}"></span>
+      <span class="updates-name">{{ r.container }}</span>
+      <span class="updates-age">
+        {% if r.age_days is none %}?
+        {% else %}{{ r.age_days }}d{% endif %}
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+{% endif %}

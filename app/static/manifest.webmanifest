@@ -1,0 +1,19 @@
+{
+  "name": "NazarickHQ Ops",
+  "short_name": "NazarickHQ",
+  "description": "Personal ops dashboard for the NazarickHQ homelab",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080B14",
+  "theme_color": "#080B14",
+  "icons": [
+    {
+      "src": "/static/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -12,6 +12,14 @@ from app.pihole_client import get_pihole_stats, get_pihole_blocking_status, set_
 from app.unraid_client import get_unraid_stats
 from app.n8n_client import get_n8n_stats
 from app.study_client import get_countdown, get_weak_topics
+from app.quick_links import LINK_GROUPS, build_group_data
+from app.uptime_client import get_uptime, compute_uptime_state, TARGETS as UPTIME_TARGETS, _cache as uptime_cache
+from app.system_client import get_system_stats, compute_system_state
+from app.ssl_client import get_cert_status, compute_ssl_state
+from app.docker_updates import get_image_freshness, compute_updates_state
+from app.ollama_client import get_ollama_status, compute_ollama_state
+from app.qbit_client import get_qbit_status, compute_qbit_state
+from app.nextcloud_client import get_nextcloud_status, compute_nextcloud_state
 
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
@@ -30,10 +38,10 @@ def get_greeting() -> str:
     return "Night shift."
 
 
-def compute_docker_state(containers: list, error: bool) -> tuple[str, int, int]:
-    """Returns (state, running_count, total_count)."""
+def compute_docker_state(containers: list, error: bool) -> tuple[str, int, int, int]:
+    """Returns (state, running_count, total_count, stopped_count)."""
     if error:
-        return "critical", 0, 0
+        return "critical", 0, 0, 0
     running = sum(1 for c in containers if c["status"] == "running")
     total = len(containers)
     stopped = total - running
@@ -43,10 +51,10 @@ def compute_docker_state(containers: list, error: bool) -> tuple[str, int, int]:
         for c in containers
     )
     if protected_stopped or stopped >= 3:
-        return "critical", running, total
+        return "critical", running, total, stopped
     if stopped >= 1:
-        return "warning", running, total
-    return "nominal", running, total
+        return "warning", running, total, stopped
+    return "nominal", running, total, stopped
 
 
 def compute_unraid_state(stats: dict) -> tuple[str, bool]:
@@ -123,9 +131,15 @@ def compute_certdrill_state(certdrill: dict) -> tuple[str, str | None]:
 async def index(request: Request):
     # Fetch all widget data for state computation
     docker_result = get_containers()
-    docker_state, docker_running, docker_total = compute_docker_state(
-        docker_result.get("containers", []), docker_result.get("error", False)
+    docker_containers = docker_result.get("containers", [])
+    docker_state, docker_running, docker_total, docker_stopped = compute_docker_state(
+        docker_containers, docker_result.get("error", False)
     )
+    container_status = {c["name"]: c["status"] for c in docker_containers}
+    link_groups = [
+        build_group_data(name, tiles, container_status, CONTAINER_URLS)
+        for name, tiles in LINK_GROUPS
+    ]
 
     unraid_stats = get_unraid_stats()
     unraid_state, unraid_array_ok = compute_unraid_state(unraid_stats)
@@ -144,6 +158,32 @@ async def index(request: Request):
     certdrill = get_weak_topics()
     certdrill_state, certdrill_last = compute_certdrill_state(certdrill)
 
+    # Uptime: read cached snapshot only — don't trigger a refresh during page render.
+    # HTMX polls /api/widgets/uptime which will do the real fetch after page loads.
+    cached_results = uptime_cache.get("results") or []
+    if cached_results:
+        uptime_state, uptime_up, uptime_total = compute_uptime_state(cached_results)
+    else:
+        uptime_state, uptime_up, uptime_total = "nominal", 0, len(UPTIME_TARGETS)
+
+    sys_stats = get_system_stats()
+    sys_state = compute_system_state(sys_stats)
+
+    ssl_snapshot = get_cert_status()
+    ssl_state = compute_ssl_state(ssl_snapshot)
+
+    updates_snapshot = get_image_freshness()
+    updates_state, updates_stale = compute_updates_state(updates_snapshot)
+
+    ollama_snapshot = get_ollama_status()
+    ollama_state = compute_ollama_state(ollama_snapshot)
+
+    qbit_snapshot = get_qbit_status()
+    qbit_state = compute_qbit_state(qbit_snapshot)
+
+    nextcloud_snapshot = get_nextcloud_status()
+    nextcloud_state = compute_nextcloud_state(nextcloud_snapshot)
+
     return templates.TemplateResponse(
         request,
         "index.html",
@@ -153,6 +193,8 @@ async def index(request: Request):
             "docker_state": docker_state,
             "docker_running": docker_running,
             "docker_total": docker_total,
+            "docker_stopped": docker_stopped,
+            "link_groups": link_groups,
             # Unraid
             "unraid_state": unraid_state,
             "unraid_array_ok": unraid_array_ok,
@@ -167,7 +209,83 @@ async def index(request: Request):
             # CertDrill
             "certdrill_state": certdrill_state,
             "certdrill_last": certdrill_last,
+            # Uptime
+            "uptime_state": uptime_state,
+            "uptime_up": uptime_up,
+            "uptime_total": uptime_total,
+            # System (host)
+            "sys_state": sys_state,
+            # SSL
+            "ssl_state": ssl_state,
+            # Docker image updates
+            "updates_state": updates_state,
+            "updates_stale": updates_stale,
+            # Ollama
+            "ollama_state": ollama_state,
+            # qBit
+            "qbit_state": qbit_state,
+            # Nextcloud
+            "nextcloud_state": nextcloud_state,
         },
+    )
+
+
+@app.get("/api/widgets/uptime", response_class=HTMLResponse)
+async def widget_uptime(request: Request):
+    snapshot = await get_uptime()
+    return templates.TemplateResponse(
+        request, "widgets/uptime.html", {"results": snapshot["results"]}
+    )
+
+
+@app.get("/api/widgets/system", response_class=HTMLResponse)
+async def widget_system(request: Request):
+    return templates.TemplateResponse(
+        request, "widgets/system.html", {"stats": get_system_stats()}
+    )
+
+
+@app.get("/api/widgets/ssl", response_class=HTMLResponse)
+async def widget_ssl(request: Request):
+    snap = get_cert_status()
+    return templates.TemplateResponse(
+        request, "widgets/ssl.html", {"results": snap["results"], "error": snap.get("error", False)}
+    )
+
+
+@app.get("/api/widgets/updates", response_class=HTMLResponse)
+async def widget_updates(request: Request):
+    snap = get_image_freshness()
+    return templates.TemplateResponse(
+        request, "widgets/updates.html", {"results": snap["results"], "error": snap.get("error", False)}
+    )
+
+
+@app.get("/api/widgets/ollama", response_class=HTMLResponse)
+async def widget_ollama(request: Request):
+    snap = get_ollama_status()
+    return templates.TemplateResponse(
+        request, "widgets/ollama.html",
+        {"models": snap["models"], "version": snap["version"], "error": snap.get("error", False)},
+    )
+
+
+@app.get("/api/widgets/qbit", response_class=HTMLResponse)
+async def widget_qbit(request: Request):
+    snap = get_qbit_status()
+    return templates.TemplateResponse(
+        request, "widgets/qbit.html",
+        {"active": snap["active"], "totals": snap["totals"],
+         "error": snap.get("error", False), "reason": snap.get("reason", "")},
+    )
+
+
+@app.get("/api/widgets/nextcloud", response_class=HTMLResponse)
+async def widget_nextcloud(request: Request):
+    snap = get_nextcloud_status()
+    return templates.TemplateResponse(
+        request, "widgets/nextcloud.html",
+        {"stats": snap, "error": snap.get("error", False), "reason": snap.get("reason", "")},
     )
 
 

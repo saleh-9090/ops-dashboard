@@ -1,0 +1,17 @@
+{% if error or not results %}
+  <p class="widget-empty">No certs found.</p>
+{% else %}
+  <div class="ssl-list">
+    {% for r in results %}
+    <div class="ssl-row ssl-row--{{ r.status }}">
+      <span class="ssl-dot ssl-dot--{{ r.status }}"></span>
+      <span class="ssl-name" title="{{ r.cn or r.name }}">{{ r.cn or r.name }}</span>
+      <span class="ssl-days">
+        {% if r.status == 'unknown' %}?
+        {% elif r.status == 'expired' %}expired
+        {% else %}{{ r.days_left }}d{% endif %}
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+{% endif %}

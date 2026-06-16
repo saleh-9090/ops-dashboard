@@ -1,0 +1,19 @@
+<button
+  class="docker-status-btn"
+  type="button"
+  onclick="openDockerDrawer()"
+  title="Click to manage containers"
+>
+  <div class="docker-status-nums">
+    <span class="docker-up">{{ docker_running }}</span>
+    <span class="docker-sep">/</span>
+    <span class="docker-total">{{ docker_total }}</span>
+  </div>
+  <div class="docker-status-sub">
+    {% if docker_stopped == 0 %}
+      all running
+    {% else %}
+      <span class="docker-down">{{ docker_stopped }} down</span>
+    {% endif %}
+  </div>
+</button>

@@ -6,3 +6,5 @@ __pycache__/
 *.jpg
 *.svg
 !docs/screenshots/*.png
+!app/static/favicon.svg
+!app/static/icons/*.svg
